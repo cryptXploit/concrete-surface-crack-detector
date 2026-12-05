@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CrackVision DIP — Concrete Crack Detection Studio (Project 13)</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3h18v18H3z" rx="2"/>
+            <path d="M7 4l3 5-2 4 4 4-1 3"/>
+          </svg>
+        </div>
+        <div>
+          <h1>CrackVision DIP Studio</h1>
+          <p class="subtitle">Project 13: Concrete Surface Crack Detection &amp; Structural Inspection</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <span id="status-pill" class="pill pill-ready">Ready</span>
+        <button id="btn-export" class="btn btn-secondary" title="Save all pipeline stages &amp; contact sheet to results/">
+          Export Stage Bundle
+        </button>
+        <button id="btn-run" class="btn btn-primary">Run Pipeline</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <!-- Left Sidebar: Input & Parameters -->
+      <aside class="sidebar">
+        <section class="panel">
+          <h2>1. Image Input</h2>
+          <input type="file" id="file-input" accept="image/*" hidden />
+          <div id="dropzone" class="dropzone">
+            <p class="drop-title">Drop concrete image here</p>
+            <p class="drop-sub">or <span class="link-like">browse file</span> (JPG, PNG, BMP, TIFF)</p>
+          </div>
+          <button type="button" id="btn-browse" class="btn btn-secondary full-width" style="margin-top:8px;">
+            Upload Concrete Image
+          </button>
+          <div id="active-image-info" class="hint-text" style="margin-top:6px;">No image loaded</div>
+
+          <div class="field-group" style="margin-top: 12px;">
+            <label for="gt-input">Optional Ground-Truth Mask</label>
+            <div class="file-row">
+              <input type="file" id="gt-input" accept="image/*" />
+              <button id="btn-clear-gt" class="btn-icon" title="Clear ground truth">&times;</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="sample-select">Or Load Dataset Sample</label>
+            <select id="sample-select">
+              <option value="">-- Select sample image --</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header-row">
+            <h2>2. DIP Parameters</h2>
+            <label class="toggle-inline">
+              <input type="checkbox" id="auto-run" checked />
+              <span>Live</span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label for="method">Primary Segmentation</label>
+            <select id="method">
+              <option value="adaptive" selected>Adaptive Gaussian Threshold</option>
+              <option value="blackhat">Black-Hat Morphology + Otsu</option>
+              <option value="hybrid">Hybrid (Adaptive &cap; Black-Hat)</option>
+              <option value="otsu">Otsu Global Threshold</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <label for="enhancement">Contrast Enhancement</label>
+            <select id="enhancement">
+              <option value="clahe" selected>CLAHE (Local Adaptive)</option>
+              <option value="hist_eq">Global Histogram Equalization</option>
+              <option value="gamma">Gamma Correction</option>
+              <option value="none">None (Raw Grayscale)</option>
+            </select>
+          </div>
+
+          <div class="field-group" id="clahe-group">
+            <div class="label-row">
+              <label for="clahe-clip">CLAHE Clip Limit</label>
+              <span class="val-badge" id="clahe-clip-val">2.5</span>
+            </div>
+            <input type="range" id="clahe-clip" min="0.5" max="6.0" step="0.5" value="2.5" />
+          </div>
+
+          <div class="field-group hidden" id="gamma-group">
+            <div class="label-row">
+              <label for="gamma">Gamma (&gamma;)</label>
+              <span class="val-badge" id="gamma-val">1.4</span>
+            </div>
+            <input type="range" id="gamma" min="0.4" max="3.0" step="0.1" value="1.4" />
+          </div>
+
+          <div class="field-group">
+            <label for="blur-type">Noise Reduction Filter</label>
+            <select id="blur-type">
+              <option value="gaussian" selected>Gaussian Blur</option>
+              <option value="bilateral">Bilateral Filter (Edge-Preserving)</option>
+              <option value="median">Median Filter</option>
+            </select>
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="blur-kernel">Filter Kernel Size</label>
+              <span class="val-badge" id="blur-kernel-val">3</span>
+            </div>
+            <input type="range" id="blur-kernel" min="3" max="11" step="2" value="3" />
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="block-size">Adaptive Block Size</label>
+              <span class="val-badge" id="block-size-val">35</span>
+            </div>
+            <input type="range" id="block-size" min="7" max="95" step="2" value="35" />
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="constant">Adaptive Constant (C)</label>
+              <span class="val-badge" id="constant-val">7</span>
+            </div>
+            <input type="range" id="constant" min="-5" max="25" step="1" value="7" />
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="morph-kernel">Morphology Closing Kernel</label>
+              <span class="val-badge" id="morph-kernel-val">3</span>
+            </div>
+            <input type="range" id="morph-kernel" min="1" max="9" step="2" value="3" />
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="min-area">Min Component Area (px)</label>
+              <span class="val-badge" id="min-area-val">15</span>
+            </div>
+            <input type="range" id="min-area" min="1" max="200" step="1" value="15" />
+          </div>
+
+          <div class="field-group">
+            <div class="label-row">
+              <label for="canny-low">Canny Low / High</label>
+              <span class="val-badge" id="canny-val">50 / 150</span>
+            </div>
+            <div class="dual-range">
+              <input type="range" id="canny-low" min="10" max="150" step="5" value="50" />
+              <input type="range" id="canny-high" min="50" max="300" step="5" value="150" />
+            </div>
+          </div>
+
+          <button id="btn-reset" class="btn btn-ghost full-width">Reset Defaults</button>
+        </section>
+      </aside>
+
+      <!-- Main Content Area -->
+      <main class="main-content">
+        <!-- KPI Summary Cards -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Inspection Severity</span>
+            <strong id="kpi-severity" class="kpi-value severity-badge">--</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Crack Area Coverage</span>
+            <strong id="kpi-area" class="kpi-value">--</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Est. Crack Length</span>
+            <strong id="kpi-length" class="kpi-value">--</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Crack Segments</span>
+            <strong id="kpi-components" class="kpi-value">--</strong>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Processing Time</span>
+            <strong id="kpi-time" class="kpi-value">--</strong>
+          </div>
+        </section>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+          <button class="tab-btn active" data-tab="inspector">Inspector &amp; Split View</button>
+          <button class="tab-btn" data-tab="stages">Pipeline Stages (9)</button>
+          <button class="tab-btn" data-tab="comparison">Method Comparison</button>
+          <button class="tab-btn" data-tab="histogram">Histogram &amp; Edges</button>
+          <button class="tab-btn" data-tab="benchmark">24-Image Benchmark</button>
+        </nav>
+
+        <!-- Tab 1: Inspector & Before/After Split Slider -->
+        <section id="tab-inspector" class="tab-panel active">
+          <div class="inspector-layout">
+            <div class="card">
+              <div class="card-header">
+                <h3>Interactive Before / After Split View</h3>
+                <div class="view-mode-pills">
+                  <button class="mode-pill active" data-overlay="annotated">Annotated Overlay</button>
+                  <button class="mode-pill" data-overlay="overlay">Red Mask Overlay</button>
+                  <button class="mode-pill" data-overlay="crack_mask">Binary Mask</button>
+                </div>
+              </div>
+              <div class="split-container" id="split-container">
+                <img id="img-before" class="split-img" alt="Original Concrete" />
+                <div class="split-after-wrap" id="split-after-wrap">
+                  <img id="img-after" class="split-img" alt="Detected Cracks" />
+                </div>
+                <div class="split-divider" id="split-divider">
+                  <div class="split-handle">&harr;</div>
+                </div>
+                <span class="split-tag tag-left">Original</span>
+                <span class="split-tag tag-right">Detected Cracks</span>
+              </div>
+              <p class="hint-text">Drag the center divider left or right to inspect crack alignment against the raw concrete surface.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 2: All Pipeline Stages -->
+        <section id="tab-stages" class="tab-panel">
+          <div class="stages-grid" id="stages-grid"></div>
+        </section>
+
+        <!-- Tab 3: Method Comparison -->
+        <section id="tab-comparison" class="tab-panel">
+          <div class="card">
+            <h3>Segmentation Method Comparison (Otsu vs Adaptive vs Black-Hat vs Hybrid)</h3>
+            <div class="table-wrap">
+              <table class="data-table" id="comparison-table">
+                <thead>
+                  <tr>
+                    <th>Method</th>
+                    <th>Crack Pixels</th>
+                    <th>Area (%)</th>
+                    <th>Components</th>
+                    <th>Est. Length (px)</th>
+                    <th>Severity</th>
+                    <th>Time (ms)</th>
+                    <th class="gt-col hidden">Accuracy</th>
+                    <th class="gt-col hidden">Precision</th>
+                    <th class="gt-col hidden">Recall</th>
+                    <th class="gt-col hidden">F1-Score</th>
+                    <th class="gt-col hidden">IoU</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="mask-compare-grid" id="mask-compare-grid"></div>
+        </section>
+
+        <!-- Tab 4: Histogram & Edge Analysis -->
+        <section id="tab-histogram" class="tab-panel">
+          <div class="two-col-grid">
+            <div class="card">
+              <h3>Grayscale Intensity Histogram (Raw vs Enhanced)</h3>
+              <img id="img-histogram" class="responsive-img" alt="Histogram" />
+              <div class="stat-row" id="contrast-stats"></div>
+            </div>
+            <div class="card">
+              <h3>Edge Detection Comparison (Canny vs Sobel)</h3>
+              <div class="edge-pair">
+                <div>
+                  <p class="mini-label">Canny Edge Map</p>
+                  <img id="img-canny" class="responsive-img" alt="Canny Edges" />
+                </div>
+                <div>
+                  <p class="mini-label">Sobel Gradient Magnitude</p>
+                  <img id="img-sobel" class="responsive-img" alt="Sobel Edges" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tab 5: Batch Benchmark -->
+        <section id="tab-benchmark" class="tab-panel">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3>24-Image Benchmark Evaluation</h3>
+                <p class="hint-text">Evaluates Otsu, Adaptive, Black-Hat, and Hybrid across 24 diverse concrete surfaces with ground truth.</p>
+              </div>
+              <button id="btn-run-benchmark" class="btn btn-primary">Run Full 24-Image Benchmark</button>
+            </div>
+            <div id="benchmark-output" class="benchmark-output">
+              <p class="hint-text">Click "Run Full 24-Image Benchmark" to compute dataset-wide Precision, Recall, F1, IoU, and generate comparison charts.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

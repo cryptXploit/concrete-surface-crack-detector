@@ -1,0 +1,5 @@
+﻿method,images_evaluated,avg_foreground_percent,avg_components,avg_time_ms,mean_accuracy,std_accuracy,mean_precision,std_precision,mean_recall,std_recall,mean_f1,std_f1,mean_iou,std_iou
+otsu,24,19.7045,90.33,19.5,0.8194,0.2144,0.5644,0.4485,0.976,0.0487,0.5818,0.4367,0.543,0.4314
+adaptive,24,24.2438,1279.62,199.13,0.7735,0.0612,0.0752,0.0368,0.9485,0.059,0.1373,0.0621,0.0749,0.0367
+blackhat,24,3.57,11.04,6.29,0.9799,0.088,0.9204,0.189,0.9378,0.0796,0.9068,0.1827,0.86,0.1845
+hybrid,24,2.8775,49.54,214.29,0.9866,0.0561,0.9258,0.1885,0.9303,0.0801,0.9092,0.1804,0.8637,0.1848
