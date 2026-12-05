@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 155" width="100%" height="155" role="img" aria-label="Animated DIP Pipeline Architecture">
+  <defs>
+    <linearGradient id="pBg" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0b1120"/>
+      <stop offset="100%" stop-color="#111827"/>
+    </linearGradient>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect width="1100" height="155" rx="14" fill="url(#pBg)" stroke="#1e293b" stroke-width="1.5"/>
+
+  <!-- Connecting Lines -->
+  <g stroke="#334155" stroke-width="2.5" marker-end="url(#arrow)">
+    <line x1="168" y1="78" x2="198" y2="78"/>
+    <line x1="346" y1="78" x2="376" y2="78"/>
+    <line x1="524" y1="78" x2="554" y2="78"/>
+    <line x1="702" y1="78" x2="732" y2="78"/>
+    <line x1="880" y1="78" x2="910" y2="78"/>
+  </g>
+
+  <!-- Animated Signal Pulse along the pipeline -->
+  <circle cy="78" r="5" fill="#38bdf8">
+    <animate attributeName="cx" values="95;1005;95" dur="4.5s" repeatCount="indefinite"/>
+    <animate attributeName="opacity" values="0.2;1;1;0.2" dur="4.5s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Stage Nodes -->
+  <g font-family="Segoe UI, Inter, Arial, sans-serif" text-anchor="middle">
+    <!-- 1 -->
+    <rect x="20" y="34" width="146" height="88" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="1.5"/>
+    <text x="93" y="62" font-size="11" font-weight="700" fill="#38bdf8">STAGE 01</text>
+    <text x="93" y="83" font-size="13.5" font-weight="700" fill="#f8fafc">Input Image</text>
+    <text x="93" y="103" font-size="11" fill="#94a3b8">RGB Concrete Photo</text>
+
+    <!-- 2 -->
+    <rect x="202" y="34" width="142" height="88" rx="12" fill="#1e293b" stroke="#64748b" stroke-width="1.5"/>
+    <text x="273" y="62" font-size="11" font-weight="700" fill="#94a3b8">STAGE 02</text>
+    <text x="273" y="83" font-size="13.5" font-weight="700" fill="#f8fafc">Grayscale</text>
+    <text x="273" y="103" font-size="11" fill="#94a3b8">Luminance Channel</text>
+
+    <!-- 3 -->
+    <rect x="380" y="34" width="142" height="88" rx="12" fill="#1e293b" stroke="#22d3ee" stroke-width="1.5"/>
+    <text x="451" y="62" font-size="11" font-weight="700" fill="#22d3ee">STAGE 03</text>
+    <text x="451" y="83" font-size="13.5" font-weight="700" fill="#f8fafc">Enhancement</text>
+    <text x="451" y="103" font-size="11" fill="#94a3b8">CLAHE / HistEq / Gamma</text>
+
+    <!-- 4 -->
+    <rect x="558" y="34" width="142" height="88" rx="12" fill="#1e293b" stroke="#a78bfa" stroke-width="1.5"/>
+    <text x="629" y="62" font-size="11" font-weight="700" fill="#a78bfa">STAGE 04</text>
+    <text x="629" y="83" font-size="13.5" font-weight="700" fill="#f8fafc">Smoothing</text>
+    <text x="629" y="103" font-size="11" fill="#94a3b8">Gaussian / Bilateral</text>
+
+    <!-- 5 -->
+    <rect x="736" y="34" width="142" height="88" rx="12" fill="#1e293b" stroke="#fbbf24" stroke-width="1.5"/>
+    <text x="807" y="62" font-size="11" font-weight="700" fill="#fbbf24">STAGE 05</text>
+    <text x="807" y="83" font-size="13.5" font-weight="700" fill="#f8fafc">Segmentation</text>
+    <text x="807" y="103" font-size="11" fill="#94a3b8">Otsu / Adap / BlackHat</text>
+
+    <!-- 6 -->
+    <rect x="914" y="34" width="166" height="88" rx="12" fill="#1e293b" stroke="#34d399" stroke-width="1.8"/>
+    <text x="997" y="62" font-size="11" font-weight="700" fill="#34d399">STAGE 06</text>
+    <text x="997" y="83" font-size="13.5" font-weight="700" fill="#f8fafc">Refined Overlay</text>
+    <text x="997" y="103" font-size="11" fill="#94a3b8">Morphology + Metrics</text>
+  </g>
+</svg>

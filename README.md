@@ -1,96 +1,154 @@
-# Project 13: Crack Detection in Concrete Surfaces (`CrackVision DIP Studio`)
+<div align="center">
 
-> **Course:** Digital Image Processing Lab — Creative Project Assignment (3rd Year 2nd Semester)  
-> **Department:** Department of Information & Communication Engineering, University of Rajshahi  
-> **Project Topic:** **Project 13 — Crack Detection in Concrete Surfaces** *(Application: Structural Inspection)*  
-> **Student ID:** `2310877117` | **Submission Deadline:** October 15, 2026  
-> **Tech Stack:** Python 3, OpenCV, NumPy, Matplotlib, Pillow, HTML5/CSS3/JS (Local Web UI)
+<img src="docs/assets/banner.svg" alt="CrackVision DIP Studio Banner" width="100%" />
+
+<br/><br/>
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://www.python.org/)
+[![OpenCV](https://img.shields.io/badge/OpenCV-4.8%2B-5C3EE8?style=for-the-badge&logo=opencv&logoColor=white)](https://opencv.org/)
+[![NumPy](https://img.shields.io/badge/NumPy-1.26%2B-013243?style=for-the-badge&logo=numpy&logoColor=white)](https://numpy.org/)
+[![Matplotlib](https://img.shields.io/badge/Matplotlib-3.8%2B-11557C?style=for-the-badge)](https://matplotlib.org/)
+[![Tests](https://img.shields.io/badge/Pytest-5%2F5%20Passing-10B981?style=for-the-badge&logo=pytest&logoColor=white)](test_pipeline.py)
+
+**An Explainable, Classical Digital Image Processing System & Interactive Studio for Structural Concrete Crack Inspection**
+
+[The Story](#-the-story-why-crackvision) •
+[Architecture & System Design](#-system-architecture--design) •
+[Working Procedure](#-working-procedure-life-of-a-pixel) •
+[Real-World Case Study](#-real-world-case-study-wikimedia-concrete-wall) •
+[24-Image Benchmark](#-24-image-benchmark-evaluation) •
+[Quick Start](#-quick-start)
+
+</div>
 
 ---
 
-## 1. Project Overview & Objectives (From Assignment Specification)
+## 📖 The Story: Why CrackVision?
 
-This project implements a complete **classical Digital Image Processing (DIP)** system (without machine-learning/deep-learning black boxes) to automatically detect, segment, highlight, and quantitatively evaluate cracks in walls, roads, and concrete surfaces for **structural inspection**.
+Every bridge pier, building column, and concrete pavement silently tells a story of stress, weathering, and time. Long before a structure fails, **hairline cracks** appear on its surface—narrow, dark, branching lines often hidden behind uneven shadows, surface dust, and rough concrete aggregate.
 
-### General Objective
-To design and implement an end-to-end **Input → Processing → Output → Evaluation** DIP pipeline with an interactive GUI (`CrackVision DIP Studio`) and a reproducible CLI batch evaluator capable of handling both benchmark datasets and unseen real-world photographs.
+Traditionally, civil inspectors walk along walls with flashlights and clipboards, squinting to judge whether a crack is harmless or structural. In recent years, deep-learning models have entered the picture, yet they often behave like opaque black boxes—requiring thousands of labeled photos and offering little intuition when they miss a crack under harsh sunlight.
 
-### Specific Objectives
-1. **Preprocessing & Noise Suppression:** Convert RGB concrete images to grayscale and suppress surface grain/texture noise using spatial smoothing (`Gaussian`, `Median`, or edge-preserving `Bilateral` filtering).
-2. **Contrast Enhancement:** Improve crack-to-background separability under poor or uneven lighting using `CLAHE`, `Global Histogram Equalization`, or `Gamma Correction`.
-3. **Edge & Structural Analysis:** Extract structural boundaries using `Canny` edge detection and `Sobel` gradient magnitude.
-4. **Multi-Method Segmentation & Comparison:** Implement and compare four segmentation strategies — **Otsu Global Thresholding**, **Adaptive Gaussian Thresholding**, **Morphological Black-Hat + Otsu**, and **Hybrid (Adaptive ∩ Black-Hat)**.
-5. **Morphological Refinement & Measurement:** Bridge fragmented crack segments via morphological closing, remove isolated noise via connected-component area filtering, and compute **Crack Area (%)**, **Crack Segments**, **Estimated Centerline Length (px)**, **Severity Level**, and **Accuracy / Precision / Recall / F1 / IoU** (when ground truth is available).
+**CrackVision DIP Studio** takes a different, transparent path. Built for **Project 13: Crack Detection in Concrete Surfaces** *(Digital Image Processing Lab, 3rd Year 2nd Semester, Dept. of Information & Communication Engineering, University of Rajshahi)*, this system proves how **classical, mathematically interpretable Digital Image Processing** can transform a noisy smartphone photo into an actionable structural inspection report—in milliseconds, with every intermediate step visible to the human eye.
+
+<details>
+<summary>🎓 <strong>Academic & Assignment Specification (Click to expand)</strong></summary>
+
+| Field | Details |
+| :--- | :--- |
+| **Course** | Digital Image Processing Lab — Creative Project Assignment (3rd Year 2nd Semester) |
+| **Department & University** | Department of Information & Communication Engineering, University of Rajshahi |
+| **Assigned Topic** | **Project 13: Crack Detection in Concrete Surfaces** *(Application: Structural Inspection)* |
+| **Student ID** | `2310877117` |
+| **Submission Deadline** | October 15, 2026 |
+| **Core Mandate** | Complete `Input → Processing → Output → Evaluation` workflow, ≥ 3 significant DIP operations, multi-algorithm comparison, 20–30 image dataset evaluation, and usable GUI/application |
+
+</details>
 
 ---
 
-## 2. DIP Pipeline Architecture
+## ⚙️ System Architecture & Design
+
+**CrackVision** is architected as a clean, 4-layer modular system where the **Web UI** and **CLI Batch Evaluator** share the exact same **DIP Core Engine**—ensuring zero logic duplication and 100% reproducible results between live demos and report figures.
+
+<div align="center">
+  <img src="docs/assets/pipeline_flow.svg" alt="Animated DIP Pipeline Flow" width="100%" />
+</div>
+
+### Layered Component Architecture
 
 ```mermaid
-flowchart LR
-    A[Input Concrete Image] --> B[Grayscale Conversion]
-    B --> C["Contrast Enhancement<br/>(CLAHE / HistEq / Gamma)"]
-    C --> D["Noise Filtering<br/>(Gaussian / Median / Bilateral)"]
-    D --> E1[Canny & Sobel Edges]
-    D --> E2[Otsu Global Threshold]
-    D --> E3[Adaptive Gaussian Threshold]
-    D --> E4[Black-Hat Morphology + Otsu]
-    E3 --> E5["Hybrid Fusion<br/>(Adaptive ∩ Black-Hat)"]
-    E4 --> E5
-    E2 --> F["Morphological Closing &<br/>Connected-Component Filtering"]
-    E3 --> F
-    E4 --> F
-    E5 --> F
-    F --> G["Red Crack Overlay, Bounding Boxes,<br/>Severity & Quantitative Metrics"]
+flowchart TB
+    subgraph UI["🖥️ Presentation Layer (ui/)"]
+        U1["index.html + styles.css<br/>Dark-Slate Engineering Dashboard"]
+        U2["app.js<br/>Drag-Drop, Split Slider, Live Sliders, Charts"]
+    end
+
+    subgraph API["🌐 Application & Server Layer (app.py)"]
+        A1["ThreadingHTTPServer (127.0.0.1:8000)"]
+        A2["/api/process · /api/export · /api/benchmark · /api/samples"]
+        A3["EXIF-Aware Decoder & 1200px UI Resizer"]
+    end
+
+    subgraph CORE["🧠 Core DIP Engine (dip_engine.py)"]
+        C1["Preprocessing: Grayscale + CLAHE / HistEq / Gamma"]
+        C2["Filtering: Gaussian / Median / Bilateral"]
+        C3["Edges: Canny Hysteresis + Sobel Gradient"]
+        C4["Segmentation: Otsu · Adaptive · Black-Hat · Hybrid"]
+        C5["Post-Processing: Morphology + Connected Components + Skeleton Length"]
+    end
+
+    subgraph CLI["📊 Batch & Evaluation Layer (crack_detection.py)"]
+        B1["24-Image Benchmark Generator (dataset/)"]
+        B2["CSV Exporter (comparison.csv, summary_metrics.csv)"]
+        B3["Matplotlib Chart Generator (results/charts/)"]
+    end
+
+    UI <-->|"JSON + Base64"| API
+    API --> CORE
+    CLI --> CORE
 ```
 
 ---
 
-## 3. Real-World Concrete Crack Analysis (Downloaded Sample)
+## 🔬 Working Procedure: Life of a Pixel
 
-To validate the system on an unseen real-world photograph, we downloaded a public-domain/CC-licensed concrete wall crack image from Wikimedia Commons:
-- **Source:** [Wikimedia Commons — Concrete wall cracking as its steel reinforcing cracks and swells 9061.jpg](https://commons.wikimedia.org/wiki/File:Concrete_wall_cracking_as_its_steel_reinforcing_cracks_and_swells_9061.jpg)
-- **Author & License:** `JonRichfield` — `CC BY-SA 3.0`
-- **Original Resolution:** `4000 × 3000 px` (analyzed at `1200 × 900 px` in [samples/real_concrete_crack.jpg](samples/real_concrete_crack.jpg))
+When you drop a concrete photograph into **CrackVision DIP Studio**, it goes through six purposeful transformations:
 
-### Complete 9-Stage Contact Sheet
-![Pipeline Stages Contact Sheet](docs/real_sample_analysis/14_stages_contact_sheet.png)
-
-### Intensity Histogram & Annotated Crack Overlay
-| Intensity Histogram (Raw vs CLAHE) | Final Annotated Overlay (`Hybrid`) |
-| :---: | :---: |
-| ![Intensity Histogram](docs/real_sample_analysis/13_histogram.png) | ![Annotated Overlay](docs/real_sample_analysis/12_annotated_overlay.png) |
-
-### Summary of Stage Importance (Full Walkthrough in [CRACK_ANALYSIS_REPORT.md](CRACK_ANALYSIS_REPORT.md))
-- **Grayscale (`02_grayscale.png`) & CLAHE (`03_enhanced_clahe.png`):** Boosts RMS contrast from **17.55** to **34.39** (~2× improvement), making hairline spalling and cracks stand out clearly against weathered concrete.
-- **Canny & Sobel (`05_canny_edges.png`, `06_sobel_edges.png`):** Captures sharp structural discontinuities (`24.567%` Canny edge density) and highlights the difference between directional gradients and hysteresis-tracked edges.
-- **Black-Hat Response (`07_blackhat_response.png`):** Isolates dark, narrow crack valleys while suppressing slow illumination gradients across the wall.
-- **4-Method Comparison (`08`–`11`):** On this rough block wall, **Otsu** (`19.23%`) over-segments shaded mortar regions, **Adaptive** (`24.24%`, `2,663` components) picks up fine surface texture, while **Hybrid (`Adaptive ∩ Black-Hat`)** reduces false-positive background pixels to **16.19%** while preserving the main structural cracks.
-
-> For a detailed image-by-image breakdown of all **14 output screenshots** and parameter insights, see **[CRACK_ANALYSIS_REPORT.md](CRACK_ANALYSIS_REPORT.md)**.
+| Step | Operation | Why It Exists (Human Intuition) | Key Parameters |
+| :---: | :--- | :--- | :--- |
+| **1** | **Grayscale Conversion** | Cracks are defined by *darkness*, not color. Dropping RGB to 1 luminance channel cuts computation 3×. | `cv2.COLOR_BGR2GRAY` |
+| **2** | **Contrast Enhancement** | Shadows and weathered concrete hide thin cracks. **CLAHE** boosts local contrast tile-by-tile without blowing out bright regions. | `clipLimit=2.5`, `tileGrid=8×8` |
+| **3** | **Spatial Smoothing** | Concrete aggregate creates grainy speckles. **Gaussian / Median / Bilateral** filtering calms micro-noise before edge/threshold steps. | `kernel=3×3` (odd) |
+| **4** | **Edge Mapping** | **Canny** & **Sobel** reveal sharp intensity jumps, showing both crack boundaries and surface texture density. | `low=50`, `high=150` |
+| **5** | **4-Way Segmentation** | Four algorithms compete: **Otsu** (global), **Adaptive** (local window), **Black-Hat + Otsu** (valley extractor), and **Hybrid** (`Adaptive ∩ Black-Hat`). | `block=35`, `C=7`, `bh=15` |
+| **6** | **Morphology & Metrics** | **Closing** reconnects broken crack tips; **Connected Components** removes tiny noise blobs; **Thinning** estimates centerline length & severity. | `morph=3×3`, `min_area=15–25` |
 
 ---
 
-## 4. 24-Image Benchmark Evaluation
+## 🌍 Real-World Case Study: Wikimedia Concrete Wall
 
-Following the assignment's dataset guideline (20–30 images), we evaluated all four segmentation methods across a deterministic **24-image synthetic concrete crack benchmark** (`dataset/images` + `dataset/ground_truth`) covering uniform lighting, shadow gradients, surface noise, hairline cracks, and branching cracks.
+To stress-test the pipeline beyond synthetic images, we downloaded a real, high-resolution (`4000 × 3000 px`) photograph of a cracking reinforced concrete wall from Wikimedia Commons and ran it through **CrackVision**.
 
-| Method | Images | Avg Area (%) | Avg Time (ms) | Mean Accuracy | Mean Precision | Mean Recall | **Mean F1** | **Mean IoU** |
+> **Image Attribution:** [`Concrete wall cracking as its steel reinforcing cracks and swells 9061.jpg`](https://commons.wikimedia.org/wiki/File:Concrete_wall_cracking_as_its_steel_reinforcing_cracks_and_swells_9061.jpg) by **JonRichfield** ([CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/deed.en)) · Stored locally at [`samples/real_concrete_crack.jpg`](samples/real_concrete_crack.jpg)
+
+### 9-Stage Visual Inspection Grid
+<div align="center">
+  <img src="docs/real_sample_analysis/14_stages_contact_sheet.png" alt="Real Concrete Crack 9-Stage Contact Sheet" width="100%" />
+</div>
+
+### Intensity Distribution & Final Structural Overlay
+| Intensity Histogram (Raw vs CLAHE) | Final Annotated Overlay (`Hybrid`) |
+| :---: | :---: |
+| <img src="docs/real_sample_analysis/13_histogram.png" alt="Intensity Histogram" width="100%" /> | <img src="docs/real_sample_analysis/12_annotated_overlay.png" alt="Final Annotated Overlay" width="100%" /> |
+
+### What the Numbers & Visuals Tell Us
+- **2× Contrast Boost:** CLAHE doubled the image's RMS contrast from **`17.55`** to **`34.39`**, pulling hairline spalling out of the dull gray background.
+- **Why Otsu Struggles on Real Walls:** Otsu (`19.23%` foreground) treats the entire shadowed upper-right block face as a crack because it uses a single global threshold.
+- **Why Hybrid Wins:** Adaptive thresholding (`24.24%`, `2,663` components) catches fine pores, whereas **Black-Hat** (`18.74%`) targets narrow dark valleys. Intersecting them in **Hybrid** (`16.19%`, `1,809` components) suppresses background texture while preserving the structural fracture.
+
+> 📄 **Want the full 14-image breakdown?** Read **[CRACK_ANALYSIS_REPORT.md](CRACK_ANALYSIS_REPORT.md)** for every individual stage screenshot, mathematical equation, and viva discussion!
+
+---
+
+## 📊 24-Image Benchmark Evaluation
+
+Following the assignment's 20–30 image guideline, we built a deterministic **24-image benchmark** (`dataset/images` + `dataset/ground_truth`) spanning uniform lighting, harsh shadow gradients, high aggregate noise, hairline cracks, and branching fractures.
+
+| Method | Images | Avg Area (%) | Avg Time (ms) | Accuracy | Precision | Recall | **Mean F1** | **Mean IoU** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Otsu Global** | 24 | 19.70% | 19.50 | 0.8194 | 0.5644 | **0.9760** | 0.5818 | 0.5430 |
 | **Adaptive Gaussian** | 24 | 24.24% | 199.13 | 0.7735 | 0.0752 | 0.9485 | 0.1373 | 0.0749 |
 | **Black-Hat + Otsu** | 24 | 3.57% | **6.29** | 0.9799 | 0.9204 | 0.9378 | 0.9068 | 0.8600 |
-| **Hybrid (Adaptive ∩ Black-Hat)** | 24 | 2.88% | 214.29 | **0.9866** | **0.9258** | 0.9303 | **0.9092** | **0.8637** |
+| **Hybrid (`Adaptive ∩ Black-Hat`)** | 24 | 2.88% | 214.29 | **0.9866** | **0.9258** | 0.9303 | **0.9092** | **0.8637** |
 
-| Segmentation Quality Metrics | Processing Time Comparison |
+| Segmentation Metrics Comparison | Processing Time Comparison |
 | :---: | :---: |
-| ![Method Comparison](results/charts/method_comparison_metrics.png) | ![Processing Time](results/charts/processing_time_comparison.png) |
-
-**Key Takeaway:** `Black-Hat + Otsu` is **31× faster** (`6.29 ms`) than Adaptive and achieves `0.9068` F1 by removing uneven background lighting before thresholding. Combining it with Adaptive (`Hybrid`) pushes Precision to `0.9258` and F1 to `0.9092`.
+| <img src="results/charts/method_comparison_metrics.png" alt="Metrics Comparison Chart" width="100%" /> | <img src="results/charts/processing_time_comparison.png" alt="Processing Time Chart" width="100%" /> |
 
 ---
 
-## 5. Quick Start (Web UI & CLI)
+## 🚀 Quick Start
 
 ### 1. Install Dependencies
 ```powershell
@@ -101,54 +159,54 @@ pip install -r requirements.txt
 ```powershell
 python app.py
 ```
-Opens **`http://127.0.0.1:8000`** automatically with:
-- **Drag & Drop / Upload Concrete Image** (+ optional Ground-Truth Mask) & **24-Image Sample Picker**
-- **Live Parameter Sliders** (Enhancement, Filter, Block Size, Constant, Morphology, Canny)
-- **Interactive Before / After Split Slider** (`Annotated Overlay`, `Red Mask Overlay`, `Binary Mask`)
-- **9-Stage Pipeline Viewer**, **4-Method Comparison Table**, **Live Histogram & Edge Analysis**, and **1-Click Export Stage Bundle**
+Your browser will open **`http://127.0.0.1:8000`** automatically with:
+- 📤 **Upload Concrete Image** (drag-and-drop or file picker) + **24-Image Sample Selector**
+- 🎚️ **Live Parameter Sliders** with instant visual feedback
+- ↔️ **Interactive Before / After Split Slider** (`Annotated Overlay`, `Red Mask Overlay`, `Binary Mask`)
+- 📈 **Live Histograms, 9-Stage Grid, 4-Method Comparison Table & 1-Click Export**
 
-### 3. Run via CLI (Batch Processing & Charts)
+### 3. Run via CLI or Verify with Pytest
 ```powershell
-# Run on a single image
+# Analyze any unseen concrete photo via CLI
 python crack_detection.py --input samples\real_concrete_crack.jpg --output results_real --method hybrid
 
-# Run full 24-image benchmark with ground truth & charts
+# Run the full 24-image benchmark & regenerate charts
 python crack_detection.py --input dataset\images --ground-truth dataset\ground_truth --output results
-```
 
-### 4. Run Automated Verification Tests
-```powershell
+# Run the automated test suite (5/5 tests)
 python -m pytest -v test_pipeline.py
 ```
 
 ---
 
-## 6. Repository Structure
+## 📁 Project Structure
 
 ```text
-├── app.py                        # Local Web UI server & REST API (/api/process, /api/export, /api/benchmark)
-├── dip_engine.py                 # Core DIP algorithms, metrics, histograms & contact sheets
-├── crack_detection.py            # CLI batch runner, benchmark generator & Matplotlib chart exporter
-├── test_pipeline.py              # Automated pytest verification suite (5/5 passing)
-├── requirements.txt              # Python dependencies (numpy, opencv-python, matplotlib)
-├── ui/                           # Frontend assets (index.html, styles.css, app.js)
-├── samples/                      # Real-world Wikimedia Commons concrete crack test image
-├── docs/real_sample_analysis/    # All 14 stage screenshots for the real concrete sample
+├── app.py                        # Local Web UI server & REST API
+├── dip_engine.py                 # Core DIP pipeline, metrics, histograms & contact sheets
+├── crack_detection.py            # CLI batch runner, 24-image generator & chart exporter
+├── test_pipeline.py              # Automated pytest verification suite
+├── requirements.txt              # Python dependencies
+├── ui/                           # Frontend (index.html, styles.css, app.js)
+├── samples/                      # Real-world Wikimedia Commons concrete crack image
+├── docs/
+│   ├── assets/                   # Animated SVG banner & pipeline flow graphics
+│   └── real_sample_analysis/     # All 14 stage outputs for the real-world sample
 ├── dataset/                      # 24-image benchmark dataset (images/ & ground_truth/)
 ├── results/                      # Benchmark CSVs, charts/, and per-image stage outputs
-├── README.md                     # Project overview & documentation
-└── CRACK_ANALYSIS_REPORT.md      # Detailed stage-by-stage visual & theoretical report guide
+├── README.md                     # Project overview & storytelling documentation
+└── CRACK_ANALYSIS_REPORT.md      # Deep-dive stage-by-stage report & viva guide
 ```
 
 ---
 
-## 7. Limitations & Future Improvements
-- **Limitations:** Classical thresholding relies on cracks being darker than surrounding concrete; dark mortar joints, oil stains, or sharp shadows can cause false positives, while very wide spalled regions may exceed the Black-Hat structuring element size.
-- **Future Work:** Adaptive parameter selection based on image texture variance, crack width measurement in physical units (mm) using a reference marker, and real-time video inspection.
+## ⚠️ Limitations & Future Scope
+- **Current Limitations:** Classical intensity/valley methods assume cracks are darker than the surrounding concrete; dark masonry mortar joints, oil stains, or sharp cast shadows can trigger false positives.
+- **Future Enhancements:** Automatic parameter tuning from local texture variance, physical millimeter calibration using a reference marker, and real-time camera/drone video stream inspection.
 
 ---
 
-## 8. References (IEEE Style)
+## 📚 References (IEEE Style)
 1. R. C. Gonzalez and R. E. Woods, *Digital Image Processing*, 4th ed. Pearson, 2018.
 2. N. Otsu, "A threshold selection method from gray-level histograms," *IEEE Trans. Syst., Man, Cybern.*, vol. 9, no. 1, pp. 62–66, Jan. 1979.
 3. J. Canny, "A computational approach to edge detection," *IEEE Trans. Pattern Anal. Mach. Intell.*, vol. PAMI-8, no. 6, pp. 679–698, Nov. 1986.
